@@ -68,6 +68,13 @@ h1{font-size:24px;margin:0 0 6px;line-height:1.5}
     <button class="btn ghost" id="bResume">كمّل من حيث وقفت</button>
   </div>
 
+  <div id="resume" class="card hidden">
+    <h1>عندك تقدّم محفوظ 👌</h1>
+    <p class="sub" id="rInfo">وقفت عند سؤال ١ من ٢٨٩</p>
+    <button class="btn primary" id="bResumeNow">▶️ استكمال من حيث وقفت</button>
+    <button class="btn ghost" id="bRestart2">🔄 ابدأ من الأول</button>
+  </div>
+
   <div id="quiz" class="card hidden">
     <div class="hud">
       <div class="bar"><div class="fill" id="fill"></div></div>
@@ -82,6 +89,7 @@ h1{font-size:24px;margin:0 0 6px;line-height:1.5}
     <div id="opts"></div>
     <div id="fb" class="fb hidden"></div>
     <div id="actions"></div>
+    <button class="btn ghost" id="bJump">↩️ استكمال من حيث وقفت</button>
     <button class="btn ghost" id="bStop">وقف وشوف نتيجتك</button>
   </div>
 
@@ -112,7 +120,7 @@ let state={curId:'',answers:{},done:false};
 try{const raw=localStorage.getItem(KEY); if(raw){const p=JSON.parse(raw); if(p&&p.answers) state={curId:p.curId||'',answers:p.answers,done:!!p.done};}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
 const $=id=>document.getElementById(id);
-const show=id=>['start','quiz','result','review'].forEach(s=>$(s).classList.toggle('hidden',s!==id));
+const show=id=>['start','quiz','result','review','resume'].forEach(s=>$(s).classList.toggle('hidden',s!==id));
 const stats=()=>{let correct=0,answered=0,streak=0,best=0,bonus=0,dup=0;
   QS.forEach(q=>{const p=state.answers[q.id]; if(p===undefined){streak=0;return;} answered++;
     if(p===q.a){correct++;streak++;best=Math.max(best,streak); if(streak>=3)bonus+=5; if(q.dup&&q.dup>1){dup++;bonus++;}} else streak=0;});
@@ -191,7 +199,19 @@ $('bRevWrong').onclick=()=>renderReview(true);
 $('bRevAll').onclick=()=>renderReview(false);
 $('bBack').onclick=()=>{renderQuiz();show('quiz');};
 $('bRevBack').onclick=()=>show('result');
-if(Object.keys(state.answers).length>0){ $('bStart').textContent='ابدأ من الأول (هيمسح تقدّمك)'; }
+const hasProgress=()=>Object.keys(state.answers).length>0;
+const firstUnanswered=()=>{const i=QS.findIndex(q=>state.answers[q.id]===undefined); return i>=0?i:QS.length-1;};
+const goResume=()=>{ const i=curIdx(); state.curId=QS[i].id; save(); renderQuiz(); show('quiz'); };
+const restartAll=()=>{ state={curId:QS[0].id,answers:{},done:false}; save(); renderQuiz(); show('quiz'); };
+$('bResumeNow').onclick=goResume;
+$('bRestart2').onclick=restartAll;
+$('bJump').onclick=()=>{ const i=firstUnanswered(); state.curId=QS[i].id; save(); renderQuiz(); show('quiz'); };
+if(hasProgress()){
+  $('bStart').textContent='ابدأ من الأول (هيمسح تقدّمك)';
+  const ci=curIdx();
+  $('rInfo').textContent='وقفت عند سؤال '+AR(ci+1)+' من '+AR(QS.length)+' — جاوبت '+AR(Object.keys(state.answers).length)+' سؤال. تقدّمك محفوظ على الجهاز.';
+  show('resume');
+}
 </script>
 </body>
 </html>
