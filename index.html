@@ -99,6 +99,7 @@ h1{font-size:24px;margin:0 0 6px;line-height:1.5}
     <p class="sub" id="rInfo">وقفت عند سؤال ١ من ٢٨٩</p>
     <button class="btn primary" id="bResumeNow">▶️ استكمال من حيث وقفت</button>
     <button class="btn ghost" id="bRestart2">🔄 ابدأ من الأول</button>
+    <button class="btn ghost" id="bEssays2">📝 أسئلة مقالية (٢٧ بند بنص السلايدات)</button>
   </div>
 
   <div id="quiz" class="card hidden">
@@ -323,6 +324,7 @@ function renderEssays(){
   eUpdate();
 }
 $('bEssays').onclick=()=>{ renderEssays(); show('essays'); };
+$('bEssays2').onclick=()=>{ renderEssays(); show('essays'); };
 $('bEssayBack').onclick=()=>{ show(hasProgress()?'resume':'start'); };
 
 </script>
